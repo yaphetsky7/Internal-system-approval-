@@ -1,6 +1,15 @@
 # Internal System
 
-One internal system for every department. It brings requests, approvals and day-to-day team work into one place, in place of separate boards, ticket trackers and shared spreadsheets.
+One internal system for every department. It replaces Trello (Design), ClickUp (Data), Jira (IT) and the Google Sheets used by Product and Account. It also gives Marketing, HR and CRM a system for the first time.
+
+| Replaces | Where it is | What you get |
+| --- | --- | --- |
+| Trello | Design → Board | Workspaces, lists, cards with covers, labels, checklists, website links and in-card proofing |
+| ClickUp | Data → Spaces, Sprint board, Triage table, Planning | Spaces per team, sprint board, triage table and planning timeline |
+| Jira | IT → Sprint board, Sprints, Backlog, Workflows, Tech queue, Summary | Story points, sprints with approval, backlog planning, QA and technician workflows |
+| Google Sheets | Product → Table, Account → Finance sheets | Sheet-style tables, with approvals for changes to finance entries |
+
+Each department sees its own pages after sign-in. Directors and the boss switch department with the Department picker at the top of the sidebar.
 
 The approval engine sits at the centre. Every department can raise a request to another department, and each request follows an approval route built from the org chart.
 
