@@ -1,7 +1,7 @@
 const { chromium } = require('playwright-core');
 const fs = require('fs'), path = require('path');
 const SRC = __dirname, D = path.join(__dirname, '..', '.test-out'); fs.mkdirSync(D, { recursive: true });
-const page0 = fs.readFileSync(path.join(SRC, '..', 'dist', 'xolvance-hub.html'), 'utf8');
+const page0 = fs.readFileSync(path.join(SRC, '..', 'dist', 'internal-system.html'), 'utf8');
 fs.writeFileSync(path.join(D, 'test.html'), `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>${page0}</body></html>`);
 const URL = 'file:///' + path.join(D, 'test.html').replace(/\\/g, '/');
 (async () => {
@@ -22,7 +22,7 @@ const URL = 'file:///' + path.join(D, 'test.html').replace(/\\/g, '/');
   log.push(`visited ${routes.length} routes x ${roles.length} roles, errors so far: ${errs.length}`);
   // 2) flow: JT raises design request -> VW approves -> SL approves & assigns -> task exists
   await login('JT');
-  const rid = await ev(() => { const r = createRequest('design-request', { title: 'TEST banner', vendor: 'Kopi Kita', needed: dd(5), sizes: '1080', priority: 'High', brief: 'x' }); save(); return r.id; });
+  const rid = await ev(() => { const r = createRequest('design-request', { title: 'TEST banner', vendor: 'Brew Corner', needed: dd(5), sizes: '1080', priority: 'High', brief: 'x' }); save(); return r.id; });
   await login('VW'); await ev(id => { decide(R(id), 'approved', ''); }, rid);
   await login('SL'); await ev(() => { location.hash = 'requests-in'; }); await p.waitForTimeout(150); await ev(id => openRequest(id), rid);
   log.push('approve box: ws=' + await ev(() => document.querySelector('#apws')?.selectedOptions[0]?.textContent) + ' hint=' + await ev(() => document.querySelector('#apws')?.nextElementSibling?.textContent.trim()) + ' putin=' + await ev(() => [...document.querySelectorAll('#assignee option')].map(o => o.textContent).join('|')) + ' listSelect=' + await ev(() => !!document.querySelector('#aplist')) + ' askBtn=' + await ev(() => !!document.querySelector('#dask')) + ' heading=' + await ev(() => document.querySelector('#drawer .card b')?.textContent));
@@ -93,7 +93,7 @@ const URL = 'file:///' + path.join(D, 'test.html').replace(/\\/g, '/');
   const tid = await ev(() => S.tasks.find(t => t.title === 'Year-end sale key visual').id);
   await p.click(`.tk[data-task="${tid}"]`, { button: 'right' });
   log.push('card menu: ' + await ev(() => [...document.querySelectorAll('.ctx .ci')].map(b => b.textContent.trim()).join(' / ')));
-  await p.hover('.ctx .ci:has-text("Move to list")'); await p.click('.ctx[data-sub] .ci:has-text("Viwen")');
+  await p.hover('.ctx .ci:has-text("Move to list")'); await p.click('.ctx[data-sub] .ci:has-text("Vanessa")');
   log.push('after move: ' + await ev(t => { const x = T(t); return x.assignee + ':' + x.status; }, tid));
   await ev(t => openProof(t), tid); await p.waitForTimeout(200);
   const ib = await (await p.$('#pimg img')).boundingBox();
@@ -130,7 +130,7 @@ const URL = 'file:///' + path.join(D, 'test.html').replace(/\\/g, '/');
   log.push('GC workload rows: ' + await ev(() => [...document.querySelectorAll('.heat .who b')].map(e => e.textContent).join(',')));
   const vlTask = await ev(() => S.tasks.find(t => t.dept === 'Design' && t.assignee === 'VL' && t.status !== 'done').id);
   await ev(t => openTask(t), vlTask); log.push('GC opens VL card read-only: ' + await ev(() => document.querySelector('#tst').disabled)); await ev(() => closeDrawer());
-  log.push('GC AI context mentions Viwen workload: ' + await ev(() => /Viwen Leong \(/.test(aiContext())));
+  log.push('GC AI context mentions Vanessa workload: ' + await ev(() => /Vanessa Liew \(/.test(aiContext())));
   await login('SL'); await ev(() => { UI.dashTab = 'workload'; location.hash = 'dashboard'; render(); });
   log.push('SL workload rows: ' + await ev(() => [...document.querySelectorAll('.heat .who b')].map(e => e.textContent).join(',')));
   await login('CH'); await ev(() => { UI.dashTab = 'workload'; location.hash = 'dashboard'; render(); });

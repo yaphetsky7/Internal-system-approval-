@@ -16,7 +16,7 @@ const rmk = n => 'RM ' + (n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 
 const uid = p => p + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const VERSION = 13;
-const KEY = 'xolvance-hub-demo';
+const KEY = 'internal-system-demo';
 
 // ===== state =====
 let S;
@@ -161,8 +161,8 @@ function finalize(r) {
     S.leaves.push({ who: r.from, from: r.fields.from, until: r.fields.until, type: r.title });
     r.status = 'done';
   } else if (c.makes === 'account') {
-    const f = r.fields, n = S.users.filter(u => /^XOL-\d+$/.test(u.empId)).length + 1;
-    const empId = 'XOL-' + String(S.users.length + 1).padStart(4, '0');
+    const f = r.fields, n = S.users.filter(u => /^EMP-\d+$/.test(u.empId)).length + 1;
+    const empId = 'EMP-' + String(S.users.length + 1).padStart(4, '0');
     const temp = tempPassword();
     const id = (f.name.split(/\s+/).map(w => w[0]).join('') + Math.random().toString(36).slice(2, 4)).toUpperCase().slice(0, 4);
     S.users.push({ id, name: f.name, dept: f.dept, title: f.jobTitle, role: f.role, perms: f.perms || [], c: pick(['#0EA5A4', '#8B5CF6', '#F59E0B', '#3B82F6', '#EC4899']), to: f.reportsTo, empId, password: temp, mustChange: true, status: 'active', fails: 0, created: Date.now(), hodOf: f.role === 'hod' ? f.dept : undefined });
@@ -239,15 +239,15 @@ function seed() {
     spaces: [{ id: 'eng', name: 'Data Engineering', c: '#0EA5A4', icon: 'Server', members: ['LK', 'XS', 'RT', 'LJ'], setup: 'Sprint board' }, { id: 'ana', name: 'Data Analytics', c: '#8B5CF6', icon: 'ChartColumn', members: ['LK', 'LY', 'XS', 'LJ'], setup: 'Triage table' }],
     policy: { staffBoards: true }, rules: [], budgets: {}, batches: [], sheets: {}, workflows: [], proofs: [] };
   SEED_USERS.forEach(([id, name, dept, title, role, o], i) => S.users.push({ id, name, dept, title, role, perms: o.perms || [], branch: o.branch, primary: !!o.primary, hodOf: o.hodOf, c: o.c, to: o.to,
-    empId: 'XOL-' + String(i + 1).padStart(4, '0'), password: DEMO_PASSWORD, mustChange: false, status: 'active', fails: 0, created: Date.now() - 300 * DAY, lastLogin: Date.now() - Math.random() * 3 * DAY }));
+    empId: 'EMP-' + String(i + 1).padStart(4, '0'), password: DEMO_PASSWORD, mustChange: false, status: 'active', fails: 0, created: Date.now() - 300 * DAY, lastLogin: Date.now() - Math.random() * 3 * DAY }));
 
   S.boards = [{ id: 'b-vendor', dept: 'Design', name: 'Vendor campaigns', c: '#F59E0B', icon: 'Store', inbox: true, lists: defaultLists('Design') }, { id: 'b-brand', dept: 'Design', name: 'Branding', c: '#8B5CF6', icon: 'Palette', lists: defaultLists('Design') }, { id: 'b-web', dept: 'Design', name: 'Website & app', c: '#3B82F6', icon: 'Globe', lists: defaultLists('Design') }];
   const T0 = (o) => newTask(o);
   // Design
-  T0({ dept: 'Design', title: 'Menu redesign – 4 pages', assignee: 'VL', by: 'SL', due: dd(-1), start: dd(-4), prio: 'Medium', labels: ['Vendor', 'Print'], cf: { vendor: 'Kopi Kita', platform: 'Print' }, cover: { kind: 'grad', v: COVERS[0], text: 'MENU' }, check: [[1, 'Cover'], [0, 'Inner pages'], [0, 'Print file']] });
+  T0({ dept: 'Design', title: 'Menu redesign – 4 pages', assignee: 'VL', by: 'SL', due: dd(-1), start: dd(-4), prio: 'Medium', labels: ['Vendor', 'Print'], cf: { vendor: 'Brew Corner', platform: 'Print' }, cover: { kind: 'grad', v: COVERS[0], text: 'MENU' }, check: [[1, 'Cover'], [0, 'Inner pages'], [0, 'Print file']] });
   T0({ dept: 'Design', title: 'Website hero refresh', assignee: 'GC', by: 'SL', due: dd(7), start: dd(3), prio: 'Low', labels: ['Internal'], cf: { platform: 'Web' } });
   T0({ dept: 'Design', title: 'Brand guide v4 – icons', assignee: 'SL', by: 'SL', due: dd(10), start: dd(2), prio: 'Medium', labels: ['Branding'], cover: { kind: 'grad', v: COVERS[1], text: 'BRAND v4' }, check: [[0, 'Icon grid'], [0, '48 icons'], [0, 'Export set']] });
-  T0({ dept: 'Design', title: 'Packaging mock-up v2', assignee: 'VL', by: 'SL', due: dd(3), start: dd(-2), status: 'doing', prio: 'Medium', labels: ['Vendor', 'Print'], cf: { vendor: 'Sunrise Foods', platform: 'Print' }, cover: { kind: 'grad', v: COVERS[4], text: 'PACK' }, check: [[1, 'Front'], [0, 'Back'], [0, '3D mock']] });
+  T0({ dept: 'Design', title: 'Packaging mock-up v2', assignee: 'VL', by: 'SL', due: dd(3), start: dd(-2), status: 'doing', prio: 'Medium', labels: ['Vendor', 'Print'], cf: { vendor: 'Morning Bakery', platform: 'Print' }, cover: { kind: 'grad', v: COVERS[4], text: 'PACK' }, check: [[1, 'Front'], [0, 'Back'], [0, '3D mock']] });
   T0({ dept: 'Design', title: 'Merdeka promo set', assignee: 'GC', by: 'SL', due: dd(-8), start: dd(-14), status: 'done', labels: ['Vendor', 'Social'], cover: { kind: 'grad', v: COVERS[3], text: 'MERDEKA' } });
   // Data
   T0({ dept: 'Data', space: 'eng', title: 'Refresh risk model', assignee: 'RT', by: 'LK', due: dd(6), status: 'backlog', prio: 'High' });
@@ -273,18 +273,18 @@ function seed() {
   it('Refund request screen', 'FY', 'todo', 3, 'story', { sprint: 25, tags: ['Product'] });
   it('Export orders to Account sheet', 'PK', 'todo', 3, 'task', { sprint: null });
   it('Slow search on orders page', 'BS', 'todo', 2, 'bug', { sprint: null, tags: ['CRM'] });
-  T0({ dept: 'IT', title: 'Second monitor – Ginny Chung', assignee: null, by: 'JH', status: 'todo', tech: true, due: dd(5), check: [[0, 'Reserve monitor'], [0, 'Install']] });
+  T0({ dept: 'IT', title: 'Second monitor – Gwen Choo', assignee: null, by: 'JH', status: 'todo', tech: true, due: dd(5), check: [[0, 'Reserve monitor'], [0, 'Install']] });
   T0({ dept: 'IT', title: 'Office printer jam – level 3', assignee: 'RL', by: 'JH', status: 'doing', tech: true, due: dd(0), prio: 'High' });
   // Marketing
   const mk = (title, a, v, st, due, o = {}) => T0(Object.assign({ dept: 'Marketing', title, assignee: a, by: 'VW', vendor: v, status: st, due }, o));
-  mk('Run Facebook ads – 11.11', 'IA', 'Sunrise Foods', 'doing', dd(-2));
-  mk('Send performance recap to vendor', 'JT', 'Sunrise Foods', 'todo', dd(10));
-  mk('Vendor meeting – December plan', 'VW', 'Sunrise Foods', 'todo', dd(13));
-  mk('Collect product samples', 'JT', 'Sunrise Foods', 'done', dd(-5));
-  mk('Gift set launch plan', 'IA', 'Luna Beauty', 'doing', dd(8));
-  mk('12.12 deals listing', 'JT', 'Medan Electronics', 'todo', dd(14));
-  mk('Xmas menu photoshoot', 'IA', 'Kopi Kita', 'waiting', dd(6));
-  mk('Renewal proposal', 'VW', 'Harbour Travel', 'todo', dd(20));
+  mk('Run Facebook ads – 11.11', 'IA', 'Morning Bakery', 'doing', dd(-2));
+  mk('Send performance recap to vendor', 'JT', 'Morning Bakery', 'todo', dd(10));
+  mk('Vendor meeting – December plan', 'VW', 'Morning Bakery', 'todo', dd(13));
+  mk('Collect product samples', 'JT', 'Morning Bakery', 'done', dd(-5));
+  mk('Gift set launch plan', 'IA', 'Petal Skincare', 'doing', dd(8));
+  mk('12.12 deals listing', 'JT', 'Volt Gadgets', 'todo', dd(14));
+  mk('Xmas menu photoshoot', 'IA', 'Brew Corner', 'waiting', dd(6));
+  mk('Renewal proposal', 'VW', 'Bay Holidays', 'todo', dd(20));
   // Product
   const pr = (title, a, st, due, o = {}) => T0(Object.assign({ dept: 'Product', title, assignee: a, by: 'ET', status: st, due }, o));
   pr('Loyalty points v2', 'BM', 'idea', dd(60), { votes: 7, tags: ['CRM'] });
@@ -312,11 +312,11 @@ function seed() {
     for (let i = 0; i < approve; i++) { const st = curStep(r); if (!st) break; S.session = st.approver; decide(r, 'approved', '', st.assign ? { assignee: extra.assignee } : {}); }
     S.session = null; return r;
   };
-  mkReq('design-request', 'JT', { title: 'Vendor banner – 11.11 promo', vendor: 'Sunrise Foods', needed: dd(2), sizes: '1080×1080, 1200×628, 1080×1920', priority: 'High', brief: 'Banner for the vendor’s 11.11 campaign. Brand guide and product shots attached.' }, 1, 5);
-  mkReq('design-request', 'JT', { title: 'Event backdrop 3m × 2m', vendor: 'Medan Electronics', needed: dd(-1), sizes: '3m × 2m print', priority: 'High', brief: 'Backdrop for the roadshow stage.' }, 1, 72);
-  mkReq('design-request', 'IA', { title: 'Product photo retouch (24 SKUs)', vendor: 'Luna Beauty', needed: dd(6), sizes: 'Square 2000px', priority: 'Medium', brief: 'Retouch and cut-out for 24 products.' }, 0, 6);
-  const yk = mkReq('design-request', 'JT', { title: 'Year-end sale key visual', vendor: 'Sunrise Foods', needed: dd(1), sizes: 'Key visual + 4 sizes', priority: 'High', brief: 'Main visual for the year-end sale.' }, 2, 96, { assignee: 'GC' });
-  const fs = mkReq('design-request', 'JT', { title: 'Flash sale banner set', vendor: 'Luna Beauty', needed: dd(0), sizes: '6 sizes', priority: 'Medium', brief: 'Flash sale set.' }, 2, 120, { assignee: 'GC' });
+  mkReq('design-request', 'JT', { title: 'Vendor banner – 11.11 promo', vendor: 'Morning Bakery', needed: dd(2), sizes: '1080×1080, 1200×628, 1080×1920', priority: 'High', brief: 'Banner for the vendor’s 11.11 campaign. Brand guide and product shots attached.' }, 1, 5);
+  mkReq('design-request', 'JT', { title: 'Event backdrop 3m × 2m', vendor: 'Volt Gadgets', needed: dd(-1), sizes: '3m × 2m print', priority: 'High', brief: 'Backdrop for the roadshow stage.' }, 1, 72);
+  mkReq('design-request', 'IA', { title: 'Product photo retouch (24 SKUs)', vendor: 'Petal Skincare', needed: dd(6), sizes: 'Square 2000px', priority: 'Medium', brief: 'Retouch and cut-out for 24 products.' }, 0, 6);
+  const yk = mkReq('design-request', 'JT', { title: 'Year-end sale key visual', vendor: 'Morning Bakery', needed: dd(1), sizes: 'Key visual + 4 sizes', priority: 'High', brief: 'Main visual for the year-end sale.' }, 2, 96, { assignee: 'GC' });
+  const fs = mkReq('design-request', 'JT', { title: 'Flash sale banner set', vendor: 'Petal Skincare', needed: dd(0), sizes: '6 sizes', priority: 'Medium', brief: 'Flash sale set.' }, 2, 120, { assignee: 'GC' });
   T(fs.taskId).status = 'review';
   T(yk.taskId).status = 'doing'; T(yk.taskId).cover = { kind: 'grad', v: COVERS[0], text: 'YEAR-END SALE' }; T(yk.taskId).cf.platform = 'Instagram'; T(yk.taskId).check = [[1, '1080 × 1080'], [1, '1200 × 628'], [0, '1080 × 1920'], [0, 'Export files']];
   mkReq('design-request', 'CC', { title: 'Email header – VIP birthday', vendor: '', needed: dd(8), sizes: '600px email', priority: 'Low', brief: 'Header for birthday email.' }, 1, 20);
@@ -329,13 +329,13 @@ function seed() {
   const lg = mkReq('it-bug', 'JT', { title: 'Login fails on Android 15', severity: 'High', device: 'Pixel 8 · app v3.8', brief: '1. Install v3.8 2. Log in with Google 3. Session error' }, 1, 100, { assignee: 'JS' });
   if (lg.taskId) { T(lg.taskId).status = 'doing'; T(lg.taskId).qa = 'NS'; T(lg.taskId).sprint = 24; }
   mkReq('it-feature', 'ET', { title: 'Refund API', needed: dd(30), priority: 'High', brief: 'Customers need to request refunds in the app.' }, 2, 30, { assignee: 'GY' });
-  mkReq('it-access', 'LK', { title: 'Read-only access to Orders DB for Lee Jia Min', needed: dd(1), brief: '' }, 0, 6);
-  mkReq('acc-expense', 'IA', { title: 'Sunrise Foods – co-op fee for 11.11', amount: 2400, method: 'Bank transfer', payee: 'Sunrise Foods Sdn Bhd', company: 'Company A', etype: 'Marketing co-op', invoice: 'SF-2211', brief: 'Co-op fee agreed in the 11.11 contract.' }, 1, 8);
+  mkReq('it-access', 'LK', { title: 'Read-only access to Orders DB for Luke Joseph', needed: dd(1), brief: '' }, 0, 6);
+  mkReq('acc-expense', 'IA', { title: 'Morning Bakery – co-op fee for 11.11', amount: 2400, method: 'Bank transfer', payee: 'Morning Bakery Sdn Bhd', company: 'Company A', etype: 'Marketing co-op', invoice: 'SF-2211', brief: 'Co-op fee agreed in the 11.11 contract.' }, 1, 8);
   mkReq('acc-expense', 'JH', { title: 'Laptop – new Junior Exec (Finance)', amount: 4299, method: 'Bank transfer', payee: 'TechHub Sdn Bhd', company: 'Company A', etype: 'Equipment', invoice: 'TH-5521', brief: '' }, 1, 20);
   mkReq('acc-expense', 'GC', { title: 'Stock photo subscription', amount: 1180, method: 'Card reimbursement', payee: 'Stockpix', company: 'Company A', etype: 'Software', invoice: 'INV-842', brief: 'Annual renewal' }, 0, 22);
   mkReq('acc-expense', 'VL', { title: 'Printing – event backdrop', amount: 680, method: 'Bank transfer', payee: 'PrintPro', company: 'Company B', etype: 'Printing', invoice: 'PP-1190', brief: '' }, 0, 2);
-  const p1 = mkReq('acc-expense', 'IA', { title: 'Vendor design invoice', amount: 1800, method: 'Bank transfer', payee: 'Studio Kayu', company: 'Company A', etype: 'Vendor services', invoice: 'SK-707', brief: '' }, 2, 70);
-  const p2 = mkReq('acc-expense', 'BM', { title: 'Field research travel', amount: 450, method: 'Bank transfer', payee: 'Boey Siew Min', company: 'Company B', etype: 'Travel', invoice: 'RCT-117', brief: '' }, 2, 60);
+  const p1 = mkReq('acc-expense', 'IA', { title: 'Vendor design invoice', amount: 1800, method: 'Bank transfer', payee: 'Studio Oak', company: 'Company A', etype: 'Vendor services', invoice: 'SK-707', brief: '' }, 2, 70);
+  const p2 = mkReq('acc-expense', 'BM', { title: 'Field research travel', amount: 450, method: 'Bank transfer', payee: 'Bella Mak', company: 'Company B', etype: 'Travel', invoice: 'RCT-117', brief: '' }, 2, 60);
   const p3 = mkReq('acc-expense', 'LK', { title: 'Analytics subscription', amount: 920, method: 'Card reimbursement', payee: 'MetricHQ', company: 'Company A', etype: 'Software', invoice: 'MH-2033', brief: '' }, 2, 90);
   const pay = id => S.payments.find(p => p.requestId === id);
   if (pay(p3.id)) { Object.assign(pay(p3.id), { status: 'paid', paid: { date: dd(-1), ref: 'BANK-1118', amount: 920 } }); }
@@ -355,10 +355,10 @@ function seed() {
 
   // a new joiner whose login account is going through approval
   S.session = 'LC';
-  const acc = createRequest('hr-account', { title: 'Login for Nur Amira', name: 'Nur Amira', dept: 'Account', jobTitle: 'Junior Executive (Finance)', role: 'staff', reportsTo: 'CH', start: dd(11), perms: [] }, 'LC', { silent: true, prefix: 'ACC', created: Date.now() - 20 * 36e5 });
+  const acc = createRequest('hr-account', { title: 'Login for Nadia Rahim', name: 'Nadia Rahim', dept: 'Account', jobTitle: 'Junior Executive (Finance)', role: 'staff', reportsTo: 'CH', start: dd(11), perms: [] }, 'LC', { silent: true, prefix: 'ACC', created: Date.now() - 20 * 36e5 });
   S.session = 'CH'; decide(acc, 'approved', 'Role confirmed: staff, Account');
   S.session = null;
-  S.joiners.push({ id: 'J1', name: 'Nur Amira', title: 'Junior Executive (Finance)', dept: 'Account', start: dd(11), to: 'CH', buddy: 'KW', accountReq: acc.id,
+  S.joiners.push({ id: 'J1', name: 'Nadia Rahim', title: 'Junior Executive (Finance)', dept: 'Account', start: dd(11), to: 'CH', buddy: 'KW', accountReq: acc.id,
     check: { HR: [[1, 'Offer letter signed'], [1, 'Staff record created'], [0, 'Welcome email sent'], [0, 'Day-one briefing slot']], IT: [[0, 'Laptop reserved'], [0, 'Accounting software'], [0, 'Hand over on day one']], Account: [[0, 'Add to Payroll sheet'], [0, 'Bank details form']], Department: [[1, 'Buddy assigned'], [0, 'First-week plan'], [0, 'Welcome lunch']] } });
 
   S.rules = [
@@ -369,14 +369,14 @@ function seed() {
   ];
   S.budgets = { Marketing: [80000, 68300], IT: [65000, 57100], Product: [50000, 42200], Data: [35000, 29400], Design: [30000, 21600], HR: [25000, 18400], CRM: [20000, 12800] };
   S.sheets = {
-    'Vendor Payments 2026': [['03/11', 'VP-0412', 'IT', 'Cloud server – November', '', 3850], ['05/11', 'VP-0413', 'Marketing', 'Luna Beauty – co-op refund', 1200, ''], ['08/11', 'VP-0414', 'Design', 'Stock photo licence', '', 1180], ['10/11', 'VP-0415', 'HR', 'Job ads – JobStreet', '', 650], ['12/11', 'VP-0416', 'Data', 'BI tool licence', '', 2100], ['14/11', 'VP-0417', 'Product', 'User testing incentives', '', 900]],
+    'Vendor Payments 2026': [['03/11', 'VP-0412', 'IT', 'Cloud server – November', '', 3850], ['05/11', 'VP-0413', 'Marketing', 'Petal Skincare – co-op refund', 1200, ''], ['08/11', 'VP-0414', 'Design', 'Stock photo licence', '', 1180], ['10/11', 'VP-0415', 'HR', 'Job ads – JobStreet', '', 650], ['12/11', 'VP-0416', 'Data', 'BI tool licence', '', 2100], ['14/11', 'VP-0417', 'Product', 'User testing incentives', '', 900]],
     'Petty Cash': [['04/11', 'PC-221', 'HR', 'Office snacks', '', 86], ['11/11', 'PC-222', 'Design', 'Courier', '', 24]],
     'Staff Claims': [['06/11', 'SC-118', 'Marketing', 'Client lunch', '', 142], ['13/11', 'SC-119', 'IT', 'Parking – data centre', '', 30]],
     'Main Ledger': [['01/11', 'ML-001', 'Account', 'Opening balance', 412560, '']],
   };
   S.workflows = [
-    { id: 'qa', name: 'QA bug flow', steps: [['start', 'Bug reported', 'Anyone', ''], ['decision', 'Valid bug?', 'QA team', '1 day'], ['approval', 'QA HOD approves', 'Ng Siew Chian', '1 day'], ['task', 'Assign developer', 'IT Manager', '4 hours'], ['task', 'Fix in development', 'Developer', '2 days'], ['task', 'QA retest', 'QA team', '2 days'], ['decision', 'Passed?', 'QA team', ''], ['end', 'Close + notify requester', 'System', '']] },
-    { id: 'tech', name: 'Technician · hardware request', steps: [['start', 'Request received', 'Requester', ''], ['approval', 'IT Manager approves', 'Jones Hong', '1 day'], ['task', 'Check stock', 'Technician', '4 hours'], ['task', 'Set up device', 'Technician', '1 day'], ['notify', 'Tell requester it is ready', 'System', ''], ['end', 'Handed over', 'Technician', '']] },
+    { id: 'qa', name: 'QA bug flow', steps: [['start', 'Bug reported', 'Anyone', ''], ['decision', 'Valid bug?', 'QA team', '1 day'], ['approval', 'QA HOD approves', 'Nicole Song', '1 day'], ['task', 'Assign developer', 'IT Manager', '4 hours'], ['task', 'Fix in development', 'Developer', '2 days'], ['task', 'QA retest', 'QA team', '2 days'], ['decision', 'Passed?', 'QA team', ''], ['end', 'Close + notify requester', 'System', '']] },
+    { id: 'tech', name: 'Technician · hardware request', steps: [['start', 'Request received', 'Requester', ''], ['approval', 'IT Manager approves', 'Jason Ho', '1 day'], ['task', 'Check stock', 'Technician', '4 hours'], ['task', 'Set up device', 'Technician', '1 day'], ['notify', 'Tell requester it is ready', 'System', ''], ['end', 'Handed over', 'Technician', '']] },
   ];
   S.tasks.filter(t => t.dept === 'Design' && !t.board).forEach(t => t.board = /Brand guide/.test(t.title) ? 'b-brand' : /Website hero/.test(t.title) ? 'b-web' : 'b-vendor');
   const yt = S.tasks.find(t => t.title === 'Year-end sale key visual');
@@ -388,13 +388,13 @@ function seed() {
     yt.links = [{ url: 'https://staging.example.com/year-end-sale', label: 'Year-end sale landing page', state: 'Staging', by: 'GC', t: Date.now() - 36e5 }]; }
   const mt = S.tasks.find(t => t.title === 'Merdeka promo set'); if (mt) mt.links = [{ url: 'https://www.example.com/merdeka', label: 'Merdeka promo page', state: 'Live', by: 'GC', t: Date.now() - 9 * DAY }];
   const ft = S.tasks.find(t => t.title === 'Flash sale banner set');
-  if (ft) { ft.files = [{ name: 'flash-sale-v3.jpg', v: artURL('FLASH|SALE', 'Today only · Luna Beauty', '#FBCFE8,#7C3AED'), by: 'GC', t: Date.now() - 2 * 36e5, comments: [] }]; ft.cover = { kind: 'img', v: ft.files[0].v }; }
+  if (ft) { ft.files = [{ name: 'flash-sale-v3.jpg', v: artURL('FLASH|SALE', 'Today only · Petal Skincare', '#FBCFE8,#7C3AED'), by: 'GC', t: Date.now() - 2 * 36e5, comments: [] }]; ft.cover = { kind: 'img', v: ft.files[0].v }; }
   const M = (by, text, min) => ({ by, text, t: Date.now() + min * 6e4 });
   S.chats = {
-    'ch:Design': [M('SL', 'Morning team! The year-end key visual is top priority today.', -200), M('GC', 'v3 is uploaded, waiting for Joshin to review.', -60), M('VL', 'I can take the event backdrop once it is approved.', -35)],
+    'ch:Design': [M('SL', 'Morning team! The year-end key visual is top priority today.', -200), M('GC', 'v3 is uploaded, waiting for Jerome to review.', -60), M('VL', 'I can take the event backdrop once it is approved.', -35)],
     'ch:Data': [M('LK', 'Reminder: churn list goes to CRM by Friday.', -240), M('XS', 'Validation done, building the sheet now.', -50)],
     'ch:IT': [M('JH', 'Sprint 24 review on Monday 10am.', -300), M('NS', 'Promo code engine: 7 of 10 test cases pass.', -90), M('GY', 'Checkout page will be ready for QA tomorrow.', -40)],
-    'ch:Marketing': [M('VW', 'Sunrise Foods wants the 11.11 banners by Saturday.', -150), M('JT', 'Design has it in progress.', -70)],
+    'ch:Marketing': [M('VW', 'Morning Bakery wants the 11.11 banners by Saturday.', -150), M('JT', 'Design has it in progress.', -70)],
     'ch:Account': [M('CH', 'Month-end close starts on the 28th.', -400)], 'ch:HR': [M('SA', 'Year-end dinner RSVP closes on the 28th.', -500)],
     'ch:Product': [M('ET', 'Refund API is waiting for the Director IT.', -120)], 'ch:CRM': [M('SW', 'Win-back list arrives this week.', -180)],
     'ch:Management': [M('ST', 'Department review on Friday, please check the dashboard.', -600)],

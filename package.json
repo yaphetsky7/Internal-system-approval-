@@ -1,8 +1,8 @@
 {
-  "name": "xolvance-hub",
+  "name": "internal-system",
   "version": "0.7.0",
   "private": true,
-  "description": "Xolvance Hub - integrated internal management system (prototype website)",
+  "description": "Internal System - integrated internal management system (prototype website)",
   "scripts": {
     "build": "node web/build.js",
     "test": "node web/test.js"

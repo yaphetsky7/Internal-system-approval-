@@ -151,7 +151,7 @@ document.addEventListener('contextmenu', e => {
     items = [];
     if (d && canDept(d)) items.push({ icon: 'SquarePlus', label: DEPTS[d].boards ? 'New card' : 'New task', fn: () => newTaskModal(d) });
     if (d === 'Design' && leadOf('Design')) items.push({ icon: 'FolderPlus', label: 'New workspace', fn: () => workspaceModal('Design') });
-    items.push({ icon: 'Send', label: 'Raise a request', fn: () => go('raise') }, { icon: 'Sparkles', label: 'Ask Xolvance AI', fn: () => toggleAI(true) }, '-', { icon: 'RefreshCw', label: 'Refresh view', fn: () => rerender() });
+    items.push({ icon: 'Send', label: 'Raise a request', fn: () => go('raise') }, { icon: 'Sparkles', label: 'Ask the AI assistant', fn: () => toggleAI(true) }, '-', { icon: 'RefreshCw', label: 'Refresh view', fn: () => rerender() });
   }
   if (!items || !items.length) return;
   e.preventDefault(); closeCtx(); showCtx(e.clientX, e.clientY, items);

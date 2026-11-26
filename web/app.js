@@ -44,11 +44,12 @@ const chatKey = id => id.startsWith('ch:') ? id : [S.session, id].sort().join('|
 function unreadCount(key) { const m = S.chats[key] || [], r = (S.reads[S.session] || {})[key] || 0; return m.slice(r).filter(x => x.by !== S.session).length; }
 const isOnline = id => (id.charCodeAt(0) * 7 + id.charCodeAt(1) * 3 + new Date().getHours()) % 4 !== 0;
 const teamName = d => d.toLowerCase() + '-team';
+const brandHTML = (cls = '') => `<div class="brand ${cls}"><span class="brand-ic">${ic('Stamp', 16)}</span>Internal System</div>`;
 function shellHTML(name, v, blocked) {
   const u = me(), depts = deptsOf(u), pend = pendingFor(u.id).length, ws = wsDept(v);
   if (ws) UI.ws = ws;
   const myOpen = S.requests.filter(r => r.from === u.id && (reqStatus(r)[0] === 'Your review')).length;
-  let s = `<img class="logo" src="${LOGO_LIGHT}" alt="Xolvance">`;
+  let s = brandHTML();
   if (ws && depts.length > 1) s += `<button id="wsbtn" class="ws"><span class="dsq" style="background:${DEPTS[ws].c};width:30px;height:30px;border-radius:8px">${ic(DEPTS[ws].icon, 16)}</span><span style="min-width:0;flex:1;text-align:left"><small>Department</small><b>${esc(ws)}</b></span>${ic('ChevronsUpDown', 16)}</button>`;
   s += `<a class="raise" href="#raise">${ic('Plus', 17)}Raise Request</a>`;
   s += navItem('home', 'Home', 'House', 0, name === 'home') + navItem('approvals', 'Approvals', 'Inbox', pend, name === 'approvals') + navItem('my-requests', 'My Requests', 'Send', myOpen, name === 'my-requests') + navItem('my-tasks', 'My Tasks', 'ListTodo', 0, name === 'my-tasks');
@@ -158,19 +159,24 @@ function loginHTML() {
   const list = S.users.filter(u => u.status !== 'inactive');
   const groups = DEPT_ORDER.concat([...new Set(list.map(u => u.dept))].filter(d => !DEPT_ORDER.includes(d))).map(d => [d, list.filter(u => u.dept === d)]).filter(g => g[1].length);
   return `<div class="login">
-  <section class="login-art"><img src="${LOGO_LIGHT}" alt="Xolvance" style="height:42px;width:auto;align-self:flex-start;position:relative;z-index:1">
-   <div class="big" style="margin-top:auto;position:relative;z-index:1">
-    <div style="font-size:13px;color:var(--teal2);font-weight:700;letter-spacing:.1em;text-transform:uppercase">Xolvance Hub · internal system</div>
-    <div style="font-size:clamp(28px,3.4vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-top:12px">One place for every team, every request, every approval.</div>
-    <div style="display:flex;flex-direction:column;gap:12px;margin-top:28px;color:#C6D2E6;font-size:15px">
-     ${[['ShieldCheck', 'Every request approved before work starts'], ['Send', 'Ask any department through one button'], ['Sparkles', 'An AI assistant that only sees what you may see']].map(([i, t]) => `<div style="display:flex;align-items:center;gap:12px"><span style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--teal2)">${ic(i, 18)}</span>${t}</div>`).join('')}
+  <section class="login-art">${brandHTML('on-dark')}
+   <div class="big" style="margin-top:auto">
+    <div class="la-eyebrow">Requests · Approvals · Tasks</div>
+    <div class="la-h">Every request routed, approved and tracked in one place.</div>
+    <div class="la-card" aria-hidden="true">
+     <div class="la-ref">${ic('Palette', 13)}<code>REQ-2041</code>· Design request</div>
+     <b>Year-end sale banner</b>
+     ${[['done', 'Submitted', 'Jerome Tang'], ['done', 'Your HOD', 'Victor Wan'], ['now', 'Design HOD', 'Stella Lum']].map(([k, l, w]) => `<div class="la-step ${k}"><span class="d">${k === 'done' ? ic('Check', 13) : ''}</span>${l}<small>${w}${k === 'now' ? ' · waiting' : ''}</small></div>`).join('')}
+    </div>
+    <div class="la-feat">
+     ${[['ShieldCheck', 'Every request approved before work starts'], ['Send', 'Ask any department through one button'], ['Sparkles', 'An AI assistant that only sees what you may see']].map(([i, x]) => `<div>${ic(i, 17)}${x}</div>`).join('')}
     </div></div>
-   <div class="big" style="margin-top:40px;font-size:12px;color:#7C8BA3;position:relative;z-index:1">Accounts are created by HR during onboarding and approved before they work.</div>
+   <div class="big" style="margin-top:36px;font-size:12px;color:rgba(255,255,255,.62)">Accounts are created by HR during onboarding and approved before they work.</div>
   </section>
   <section class="login-form"><div class="login-card">
    <div><h2 style="font-size:26px;font-weight:800">Sign in</h2><div class="muted" style="margin-top:4px">Use the employee ID and password HR gave you. You land straight in your own department.</div></div>
    <form id="loginf" class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px" autocomplete="off">
-    ${field('emp', 'Employee ID', 'text', { ph: 'e.g. XOL-0018', req: 1 })}
+    ${field('emp', 'Employee ID', 'text', { ph: 'e.g. EMP-0018', req: 1 })}
     ${field('pw', 'Password', 'password', { req: 1 })}
     <div class="err" id="lerr" role="alert"></div>
     <button class="btn btn-primary" style="padding:11px">Sign in</button>
@@ -215,7 +221,7 @@ function mountLogin() {
 function changePwHTML() {
   const u = me();
   return `<div style="height:100%;display:grid;place-items:center;padding:16px;overflow-y:auto"><form id="cpw" class="card" style="width:min(440px,100%);padding:24px;display:flex;flex-direction:column;gap:14px">
-   <img src="${LOGO_DARK}" alt="Xolvance" style="height:30px;width:auto;align-self:flex-start">
+   ${brandHTML()}
    <div><h2 style="font-size:21px">${u.voluntary ? 'Change your password' : 'Set your own password'}</h2><div class="muted small" style="margin-top:4px">${u.voluntary ? 'Choose a new password.' : `Welcome, ${esc(u.name)}. This is your first sign-in, so replace the one-time password from HR.`}</div></div>
    ${field('np1', 'New password', 'password', { req: 1, hint: 'At least 8 characters, with a letter and a number.' })}
    ${field('np2', 'Repeat new password', 'password', { req: 1 })}
@@ -359,7 +365,7 @@ function openTask(id) {
    ${t.desc ? `<div class="soft small" style="padding:11px 13px;white-space:pre-wrap">${esc(t.desc)}</div>` : ''}
    <div><div class="bar" style="margin-bottom:8px"><span class="sec">Website links</span><span class="r"><button class="btn btn-ghost btn-sm" id="addlink">${ic('Link', 14)}Add link</button></span></div>${(t.links || []).length ? `<div style="display:flex;flex-direction:column;gap:6px">${t.links.map((l, i) => `<div class="soft" style="display:flex;align-items:center;gap:10px;padding:8px 10px" data-ctxlink="${t.id}:${i}"><span class="kpi-ic" style="width:28px;height:28px">${ic('Globe', 14)}</span><span style="flex:1;min-width:0"><b class="small">${esc(l.label || l.url)}</b><br><a class="xs" href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--info);word-break:break-all">${esc(l.url)}</a></span>${pill(l.state || 'Live', l.state === 'Draft' ? 'amber' : 'green')}<button class="link xs" data-lx="${i}" style="color:var(--bad)">Remove</button></div>`).join('')}</div>` : `<div class="xs muted">Add the page where this design is live or being built.</div>`}</div>
    <div><div class="bar" style="margin-bottom:8px"><span class="sec">Designs & photos</span><span class="xs muted">${t.files.length ? 'Click a photo to open proofing' : ''}</span><span class="r">${t.files.length ? `<button class="btn btn-ghost btn-sm" id="openproof">${ic('MessageSquareDot', 14)}Proofing</button>` : ''}<label class="btn btn-ghost btn-sm" for="tfile">${ic('Upload', 14)}Upload photos</label><input type="file" id="tfile" accept="image/*" multiple class="hide"></span></div>
-    ${t.files.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">${t.files.map((f, i) => `<div class="soft" style="overflow:hidden;padding:0"><button style="border:0;padding:0;display:block;width:100%;background:none;position:relative" data-fv="${i}" data-ctxfile="${t.id}:${i}" aria-label="Open ${esc(f.name)} in proofing"><img src="${f.v}" alt="" style="width:100%;height:84px;object-fit:cover;display:block"><span class="pill" style="position:absolute;left:6px;top:6px;--c:#0E1B33;background:rgba(14,27,51,.75);color:#fff">v${i + 1}</span>${(f.comments || []).filter(c => !c.res).length ? `<span class="pill" style="position:absolute;right:6px;top:6px;--c:var(--accent);background:var(--accent);color:#fff">${ic('MessageCircle', 11)}${(f.comments || []).filter(c => !c.res).length}</span>` : ''}</button><div style="padding:6px 8px;display:flex;gap:6px;align-items:center"><span class="xs" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span><button class="link xs" data-fx="${i}" style="color:var(--bad)">Remove</button></div></div>`).join('')}</div>` : `<div class="xs muted">Drafts, references and final files. Older versions stay here.</div>`}</div>
+    ${t.files.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">${t.files.map((f, i) => `<div class="soft" style="overflow:hidden;padding:0"><button style="border:0;padding:0;display:block;width:100%;background:none;position:relative" data-fv="${i}" data-ctxfile="${t.id}:${i}" aria-label="Open ${esc(f.name)} in proofing"><img src="${f.v}" alt="" style="width:100%;height:84px;object-fit:cover;display:block"><span class="pill" style="position:absolute;left:6px;top:6px;--c:#161A2B;background:rgba(22,26,43,.78);color:#fff">v${i + 1}</span>${(f.comments || []).filter(c => !c.res).length ? `<span class="pill" style="position:absolute;right:6px;top:6px;--c:var(--accent);background:var(--accent);color:#fff">${ic('MessageCircle', 11)}${(f.comments || []).filter(c => !c.res).length}</span>` : ''}</button><div style="padding:6px 8px;display:flex;gap:6px;align-items:center"><span class="xs" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span><button class="link xs" data-fx="${i}" style="color:var(--bad)">Remove</button></div></div>`).join('')}</div>` : `<div class="xs muted">Drafts, references and final files. Older versions stay here.</div>`}</div>
    <div><div class="bar" style="margin-bottom:8px"><span class="sec">Checklist</span><span class="xs muted">${t.check.filter(x => x[0]).length} of ${t.check.length}</span></div>
     <div style="display:flex;flex-direction:column;gap:8px">${t.check.map((c, i) => chk(c[0], c[1], `data-ck="${i}"`)).join('')}</div>
     <form id="ckf" class="ai-box" style="margin-top:8px"><input id="ckin" placeholder="Add a checklist item" aria-label="Checklist item"><button class="ai-go" aria-label="Add">${ic('Plus', 15)}</button></form></div>

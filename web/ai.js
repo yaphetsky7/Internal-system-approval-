@@ -4,7 +4,7 @@ let AI = { open: false, turns: [], busy: false, ctl: null, sample: undefined };
 
 function renderAIButton() {
   const w = $('#aiwrap'); if (!me() || me().mustChange) { w.innerHTML = ''; return; }
-  w.innerHTML = `<div class="ai-fab"><button class="ai-ball" title="Ask Xolvance AI" id="aiball" aria-label="${AI.open ? 'Close AI assistant' : 'Open AI assistant'}">${AI.open ? ic('X', 24) : ic('Sparkles', 26)}</button></div>${AI.open ? aiPanelHTML() : ''}`;
+  w.innerHTML = `<div class="ai-fab"><button class="ai-ball" title="Ask the AI assistant" id="aiball" aria-label="${AI.open ? 'Close AI assistant' : 'Open AI assistant'}">${AI.open ? ic('X', 24) : ic('Sparkles', 26)}</button></div>${AI.open ? aiPanelHTML() : ''}`;
   $('#aiball').onclick = () => { toggleAI(!AI.open); if (AI.open && DM.open) { DM.open = false; renderDM(); } };
   if (AI.open) mountAIPanel();
 }
@@ -13,10 +13,10 @@ function scopeText(u = me()) { return u.role === 'boss' ? 'Everyone' : u.role ==
 const AI_CHIPS = () => isLead() ? ['Who in my team is overloaded?', 'What is overdue?', 'What is waiting for my approval?', 'Draft my weekly report'] : ['What is due for me this week?', 'Where are my requests?', 'What is overdue?', 'Summarise my week'];
 function aiPanelHTML() {
   const u = me();
-  return `<section class="ai-panel" aria-label="Xolvance AI"><div class="ai-head"><img src="${MARK}" alt=""><div style="flex:1;min-width:0"><b style="font-size:14.5px">Xolvance AI</b><div style="font-size:11.5px;color:#A8B6CE;display:flex;gap:5px;align-items:center">${ic('Lock', 11)}${esc(scopeText(u))}</div></div><button class="iconbtn" style="background:transparent;border-color:rgba(255,255,255,.2);color:#fff;width:32px;height:32px" id="aiclear" aria-label="New chat" title="New chat">${ic('RotateCcw', 15)}</button></div>
+  return `<section class="ai-panel" aria-label="AI Assistant"><div class="ai-head"><span class="ai-av">${ic('Sparkles', 18)}</span><div style="flex:1;min-width:0"><b style="font-size:14.5px">AI Assistant</b><div style="font-size:11.5px;color:var(--deep-mute);display:flex;gap:5px;align-items:center">${ic('Lock', 11)}${esc(scopeText(u))}</div></div><button class="iconbtn" style="background:transparent;border-color:rgba(255,255,255,.2);color:#fff;width:32px;height:32px" id="aiclear" aria-label="New chat" title="New chat">${ic('RotateCcw', 15)}</button></div>
    <div class="ai-body" id="aibody">${!AI.turns.length ? `<div class="bub ai">Hi ${esc(u.name.split(' ')[0])}! Ask me about your work${isLead(u) ? ', your team’s workload' : ''} or your requests. I only use what your access lets you see.</div>` : ''}${AI.turns.map(t => `<div class="bub ${t.role === 'user' ? 'me' : 'ai'}">${t.role === 'user' ? esc(t.content) : md(t.content)}</div>`).join('')}${AI.busy ? `<div class="bub ai" id="aistream"><span class="muted">Thinking…</span></div>` : ''}</div>
    <div class="ai-in"><div class="chips">${AI_CHIPS().map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    <form class="ai-box" id="aiform"><span style="color:var(--accent)">${ic('Sparkles', 15)}</span><input id="aiq" placeholder="Ask about your work…" aria-label="Ask Xolvance AI" autocomplete="off" ${AI.busy ? 'disabled' : ''}>${AI.busy ? `<button type="button" class="ai-go" id="aistop" aria-label="Stop" style="background:var(--ink);color:var(--surface)">${ic('Square', 13)}</button>` : `<button class="ai-go" aria-label="Send">${ic('ArrowUp', 16)}</button>`}</form>
+    <form class="ai-box" id="aiform"><span style="color:var(--accent)">${ic('Sparkles', 15)}</span><input id="aiq" placeholder="Ask about your work…" aria-label="Ask the AI assistant" autocomplete="off" ${AI.busy ? 'disabled' : ''}>${AI.busy ? `<button type="button" class="ai-go" id="aistop" aria-label="Stop" style="background:var(--ink);color:var(--surface)">${ic('Square', 13)}</button>` : `<button class="ai-go" aria-label="Send">${ic('ArrowUp', 16)}</button>`}</form>
     <div class="xs muted">${AI.sample === null ? 'Offline answers from the system data.' : 'Answers come from live system data, limited to your access.'}</div></div></section>`;
 }
 function mountAIPanel() {
@@ -62,7 +62,7 @@ function aiContext(u = me()) {
   L.push(`\n## Requests the viewer raised`); S.requests.filter(r => r.from === u.id).forEach(r => L.push(`- ${r.id} ${r.title} to ${r.toDept}: ${reqStatus(r)[0]}`));
   return L.join('\n').slice(0, 24000);
 }
-const AI_RULES = `You are Xolvance AI, the assistant inside Xolvance Hub, the company's internal management system.
+const AI_RULES = `You are the AI assistant inside Internal System, the company's internal management system.
 Rules:
 - Answer ONLY from the DATA block. Never invent people, tasks or numbers.
 - The viewer may only see what is in DATA. If they ask about a department, person or work that is not in DATA, say you can't see it with their access, and suggest Raise Request or asking that department's HOD.

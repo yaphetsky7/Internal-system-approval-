@@ -14,44 +14,44 @@ const MKT_BRANCH = ['Marketing', 'Design', 'Data', 'Product', 'CRM'];
 
 // role: staff | hod | director | boss.  perms add special rights.
 const SEED_USERS = [
-  ['BO','Big Boss','Management','Company owner','boss',{c:'#B45309'}],
-  ['PW','Phua Wai Hoong','IT','Director (IT)','director',{branch:['IT'],primary:1,perms:['sysadmin'],c:'#1E3A8A',to:'BO'}],
-  ['ST','Steve','Management','Director (MKT)','director',{branch:MKT_BRANCH,primary:1,c:'#0F766E',to:'BO'}],
-  ['SA','Samantha','HR','Director (HR & ACC)','director',{branch:['HR','Account'],primary:1,hodOf:'HR',perms:['hr-accounts'],c:'#BE185D',to:'BO'}],
-  ['NL','Nigel Lim','Management','Chief Marketing Officer','director',{branch:MKT_BRANCH,c:'#334155',to:'ST'}],
-  ['CY','Carmen Yin','Management','General Manager','director',{branch:MKT_BRANCH,c:'#9D174D',to:'ST'}],
-  ['KC','Kok Kah Chin','Management','Personal Assistant','staff',{c:'#64748B',to:'BO'}],
-  ['JH','Jones Hong','IT','Manager (IT)','hod',{hodOf:'IT',c:'#1D4ED8',to:'PW'}],
-  ['GY','Gan Yu Xun','IT','Senior Executive (Dev) · Lead','staff',{c:'#3B82F6',to:'JH'}],
-  ['PK','Philip Kok','IT','Senior Executive (Dev)','staff',{c:'#0891B2',to:'JH'}],
-  ['BS','Bryan Soo','IT','Senior Executive (Dev)','staff',{c:'#EA580C',to:'JH'}],
-  ['CJ','Chan Jing Min','IT','Senior Executive (Dev)','staff',{c:'#DB2777',to:'JH'}],
-  ['JS','Jimm Saw','IT','Junior Executive (Dev)','staff',{c:'#7C3AED',to:'JH'}],
-  ['RL','Randall Lai','IT','Junior Executive (IT technician)','staff',{c:'#16A34A',to:'JH'}],
-  ['NS','Ng Siew Chian','IT','Senior Executive (QA)','staff',{c:'#E11D48',to:'JH'}],
-  ['OL','Ooi Lee Chen','IT','Senior Executive (QA)','staff',{c:'#B45309',to:'JH'}],
-  ['FY','Fion Yang','IT','Senior Executive (UI/UX)','staff',{c:'#6366F1',to:'JH'}],
-  ['SL','Shawn Lim','Design','Asst. Manager (Design)','hod',{hodOf:'Design',c:'#8B5CF6',to:'CY'}],
-  ['GC','Ginny Chung','Design','Senior Executive (Design)','staff',{c:'#F43F5E',to:'SL'}],
-  ['VL','Viwen Leong','Design','Senior Executive (Design)','staff',{c:'#0EA5A4',to:'SL'}],
-  ['LK','Loo Keat Jie','Data','Senior Executive (Data) · Lead','hod',{hodOf:'Data',c:'#2563EB',to:'CY'}],
-  ['LY','Lin Yee Sin','Data','Senior Executive (Data)','staff',{c:'#DB2777',to:'LK'}],
-  ['XS','Xavier Sow','Data','Junior Executive (Data)','staff',{c:'#0D9488',to:'LK'}],
-  ['RT','Roy Teh','Data','Junior Executive (Data)','staff',{c:'#EA580C',to:'LK'}],
-  ['LJ','Lee Jia Min','Data','Junior Executive (Data)','staff',{c:'#7C3AED',to:'LK'}],
-  ['VW','Vincent Wong','Marketing','Manager (Marketing)','hod',{hodOf:'Marketing',c:'#0F766E',to:'CY'}],
-  ['JT','Joshin Teoh','Marketing','Senior Executive (Performance)','staff',{c:'#3B82F6',to:'VW'}],
-  ['IA','Isaac Au','Marketing','Senior Executive (Performance)','staff',{c:'#D97706',to:'VW'}],
-  ['ET','Elise Tay','Product','Senior Executive (Product)','hod',{hodOf:'Product',c:'#EC4899',to:'CY'}],
-  ['BM','Boey Siew Min','Product','Senior Executive (Product)','staff',{c:'#14B8A6',to:'ET'}],
-  ['CH','Charles','Account','Manager (Finance)','hod',{hodOf:'Account',perms:['finance-approver'],c:'#0F172A',to:'SA'}],
-  ['ES','Esther Lee','Account','Senior Executive (Finance)','staff',{perms:['account-check'],c:'#059669',to:'CH'}],
-  ['KW','Koh Wan Ling','Account','Junior Executive (Finance)','staff',{c:'#8B5CF6',to:'ES'}],
-  ['LC','Ling Chui Hong','HR','Junior Executive (HR)','staff',{perms:['hr-accounts'],c:'#F43F5E',to:'SA'}],
-  ['SW','Sheena Wong','CRM','Senior Executive (CRM)','hod',{hodOf:'CRM',c:'#3B82F6',to:'CY'}],
-  ['CC','Cecilia Chin','CRM','Senior Executive (CRM)','staff',{c:'#F59E0B',to:'SW'}],
+  ['BO','Benjamin Ong','Management','Company owner','boss',{c:'#B45309'}],
+  ['PW','Patrick Wee','IT','Director (IT)','director',{branch:['IT'],primary:1,perms:['sysadmin'],c:'#1E3A8A',to:'BO'}],
+  ['ST','Simon Teo','Management','Director (MKT)','director',{branch:MKT_BRANCH,primary:1,c:'#0F766E',to:'BO'}],
+  ['SA','Sofia Aziz','HR','Director (HR & ACC)','director',{branch:['HR','Account'],primary:1,hodOf:'HR',perms:['hr-accounts'],c:'#BE185D',to:'BO'}],
+  ['NL','Nathan Loh','Management','Chief Marketing Officer','director',{branch:MKT_BRANCH,c:'#334155',to:'ST'}],
+  ['CY','Chloe Yap','Management','General Manager','director',{branch:MKT_BRANCH,c:'#9D174D',to:'ST'}],
+  ['KC','Kelly Chua','Management','Personal Assistant','staff',{c:'#64748B',to:'BO'}],
+  ['JH','Jason Ho','IT','Manager (IT)','hod',{hodOf:'IT',c:'#1D4ED8',to:'PW'}],
+  ['GY','Gary Yeoh','IT','Senior Executive (Dev) · Lead','staff',{c:'#3B82F6',to:'JH'}],
+  ['PK','Peter Khoo','IT','Senior Executive (Dev)','staff',{c:'#0891B2',to:'JH'}],
+  ['BS','Brandon Seah','IT','Senior Executive (Dev)','staff',{c:'#EA580C',to:'JH'}],
+  ['CJ','Cheryl Jong','IT','Senior Executive (Dev)','staff',{c:'#DB2777',to:'JH'}],
+  ['JS','Jared Sim','IT','Junior Executive (Dev)','staff',{c:'#7C3AED',to:'JH'}],
+  ['RL','Ryan Low','IT','Junior Executive (IT technician)','staff',{c:'#16A34A',to:'JH'}],
+  ['NS','Nicole Song','IT','Senior Executive (QA)','staff',{c:'#E11D48',to:'JH'}],
+  ['OL','Olivia Lau','IT','Senior Executive (QA)','staff',{c:'#B45309',to:'JH'}],
+  ['FY','Faith Yeo','IT','Senior Executive (UI/UX)','staff',{c:'#6366F1',to:'JH'}],
+  ['SL','Stella Lum','Design','Asst. Manager (Design)','hod',{hodOf:'Design',c:'#8B5CF6',to:'CY'}],
+  ['GC','Gwen Choo','Design','Senior Executive (Design)','staff',{c:'#F43F5E',to:'SL'}],
+  ['VL','Vanessa Liew','Design','Senior Executive (Design)','staff',{c:'#0EA5A4',to:'SL'}],
+  ['LK','Leon Kam','Data','Senior Executive (Data) · Lead','hod',{hodOf:'Data',c:'#2563EB',to:'CY'}],
+  ['LY','Lisa Yong','Data','Senior Executive (Data)','staff',{c:'#DB2777',to:'LK'}],
+  ['XS','Xenia Soh','Data','Junior Executive (Data)','staff',{c:'#0D9488',to:'LK'}],
+  ['RT','Rachel Toh','Data','Junior Executive (Data)','staff',{c:'#EA580C',to:'LK'}],
+  ['LJ','Luke Joseph','Data','Junior Executive (Data)','staff',{c:'#7C3AED',to:'LK'}],
+  ['VW','Victor Wan','Marketing','Manager (Marketing)','hod',{hodOf:'Marketing',c:'#0F766E',to:'CY'}],
+  ['JT','Jerome Tang','Marketing','Senior Executive (Performance)','staff',{c:'#3B82F6',to:'VW'}],
+  ['IA','Irene Ang','Marketing','Senior Executive (Performance)','staff',{c:'#D97706',to:'VW'}],
+  ['ET','Emily Tham','Product','Senior Executive (Product)','hod',{hodOf:'Product',c:'#EC4899',to:'CY'}],
+  ['BM','Bella Mak','Product','Senior Executive (Product)','staff',{c:'#14B8A6',to:'ET'}],
+  ['CH','Calvin Heng','Account','Manager (Finance)','hod',{hodOf:'Account',perms:['finance-approver'],c:'#0F172A',to:'SA'}],
+  ['ES','Evelyn Sia','Account','Senior Executive (Finance)','staff',{perms:['account-check'],c:'#059669',to:'CH'}],
+  ['KW','Kimberly Woo','Account','Junior Executive (Finance)','staff',{c:'#8B5CF6',to:'ES'}],
+  ['LC','Lydia Cheah','HR','Junior Executive (HR)','staff',{perms:['hr-accounts'],c:'#F43F5E',to:'SA'}],
+  ['SW','Sandra Wu','CRM','Senior Executive (CRM)','hod',{hodOf:'CRM',c:'#3B82F6',to:'CY'}],
+  ['CC','Crystal Cheong','CRM','Senior Executive (CRM)','staff',{c:'#F59E0B',to:'SW'}],
 ];
-const DEMO_PASSWORD = 'xolvance2026';
+const DEMO_PASSWORD = 'demo2026';
 const DEPT_ORDER = ['Management','IT','Design','Data','Marketing','Product','Account','HR','CRM'];
 
 // Approval route step kinds: reqHOD (requester's HOD), hod (of dept), director (of dept), user, sysadmin.
@@ -117,7 +117,7 @@ const BOARDS = {
   CRM:       [['todo','To do','#94A3B8'],['doing','In progress','#3B82F6'],['review','Review','#8B5CF6'],['done','Done','#10B981']],
 };
 const FIRST_ACTIVE = { Design:'todo', Data:'ready', IT:'todo', Marketing:'todo', Product:'todo', Account:'todo', HR:'todo', CRM:'todo' };
-const VENDORS = [['Sunrise Foods','SF','#F59E0B','F&B','Ms. Tan Mei Ling','JT','2026-12-31'],['Luna Beauty','LB','#EC4899','Beauty','Ms. Grace Lau','IA','2026-12-31'],['Medan Electronics','ME','#3B82F6','Electronics','Mr. Hafiz Rahman','JT','2026-12-31'],['Kopi Kita','KK','#92400E','F&B','Mr. Lim Wei','IA','+40'],['Harbour Travel','HT','#0EA5A4','Travel','Ms. Siti Aminah','VW','+55'],['Greenleaf Pharmacy','GP','#16A34A','Health','Mr. Daniel Tan','IA','2026-12-31'],['Urban Fitness','UF','#6366F1','Fitness','Ms. Rachel Ng','JT','2026-12-31']];
+const VENDORS = [['Morning Bakery','MB','#F59E0B','F&B','Ms. Wendy Lim','JT','2026-12-31'],['Petal Skincare','PS','#EC4899','Beauty','Ms. Amanda Chong','IA','2026-12-31'],['Volt Gadgets','VG','#3B82F6','Electronics','Mr. Faizal Hamid','JT','2026-12-31'],['Brew Corner','BC','#92400E','F&B','Mr. Kenneth Ng','IA','+40'],['Bay Holidays','BH','#0EA5A4','Travel','Ms. Nurul Huda','VW','+55'],['Herbal Plus Pharmacy','HP','#16A34A','Health','Mr. Edwin Goh','IA','2026-12-31'],['Peak Gym','PG','#6366F1','Fitness','Ms. Priya Nair','JT','2026-12-31']];
 const COVERS = ['#FDE68A,#F97316','#C4B5FD,#7C3AED','#A5F3FC,#0891B2','#FBCFE8,#DB2777','#BBF7D0,#16A34A','#E2E8F0,#475569'];
 const LABEL_COLORS = ['#DC2626','#F59E0B','#16A34A','#0EA5A4','#3B82F6','#8B5CF6','#EC4899','#64748B'];
 const GL = { 'Vendor services':'6105 · Marketing services','Software':'6320 · Software subscriptions','Travel':'6410 · Travel','Printing':'6120 · Printing','Equipment':'1520 · Office equipment','Marketing co-op':'6110 · Co-op advertising','Staff welfare':'6510 · Staff welfare' };

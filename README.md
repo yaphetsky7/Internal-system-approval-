@@ -1,6 +1,6 @@
-# Xolvance Hub
+# Internal System
 
-One internal system for every Xolvance department. It replaces Trello (Design), ClickUp (Data), Jira (IT) and the Google Sheets used by Product and Account. It also gives Marketing, HR and CRM a system for the first time.
+One internal system for every department. It brings requests, approvals and day-to-day team work into one place, in place of separate boards, ticket trackers and shared spreadsheets.
 
 The approval engine sits at the centre. Every department can raise a request to another department, and each request follows an approval route built from the org chart.
 
@@ -8,10 +8,9 @@ The approval engine sits at the centre. Every department can raise a request to 
 
 | Path | What it is |
 | --- | --- |
-| `dist/xolvance-hub.html` | The built website. It is a single file: open it in a browser to try it. |
+| `dist/internal-system.html` | The built website. It is a single file: open it in a browser, or publish it as an Artifact. |
 | `web/` | Source: data, core logic and approval engine, views for each department, AI chat, DMs and right-click menus. |
-| `brand/` | Xolvance logos. `build.js` embeds them into the page. |
-| `docs/` | The system proposal (v1) and system design (v2) decks, the first clickable prototype, and screen mockups. |
+| `docs/screens/` | Screenshots of the main screens. |
 
 ## Main features
 
@@ -23,12 +22,19 @@ The approval engine sits at the centre. Every department can raise a request to 
 - **Other departments.** Data, IT (sprints and backlog), Marketing, Product, HR, CRM, and Account (expenses, payment queue, AutoCount export).
 - **Everywhere.** A floating AI assistant that only knows what the viewer is allowed to see, floating direct messages, and right-click menus.
 
-Demo data is kept in the browser's `localStorage` under the key `xolvance-hub-demo`.
+All people, vendors and figures in the demo data are fictional. Demo data is kept in the browser's `localStorage` under the key `internal-system-demo`. The sample password for every demo account is `demo2026`.
+
+## Running it as an Artifact
+
+The built page needs no server. When it is published as a claude.ai Artifact, declare two runtime capabilities:
+
+- `sample` lets the AI assistant answer with Claude. Without it, the assistant falls back to built-in answers from the demo data.
+- `downloads` lets the Account pages save Excel files (expense template, AutoCount export).
 
 ## Build and test
 
 ```bash
 npm install
-npm run build   # writes dist/xolvance-hub.html
+npm run build   # writes dist/internal-system.html
 npm test        # Playwright regression; set CHROME_PATH if Chrome is not in the default location
 ```
