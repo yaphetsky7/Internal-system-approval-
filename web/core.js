@@ -26,7 +26,30 @@ function load() {
   try { const j = localStorage.getItem(KEY); if (j) { const s = JSON.parse(j); if (s && s.v === VERSION) { S = s; return; } } } catch (e) {}
   S = seed();
 }
-function migrate() { S.policy = S.policy || { staffBoards: true }; }
+function migrate() {
+  S.policy = S.policy || { staffBoards: true };
+  S.styles = S.styles || {};
+  // Every department gets what each work style needs: a Trello workspace, a ClickUp space and Jira sprints
+  S.sprints.forEach(s => { if (!s.dept) s.dept = 'IT'; });
+  S.spaces.forEach(s => { if (!s.dept) s.dept = 'Data'; });
+  DEPT_KEYS.forEach(d => {
+    if (!S.boards.some(b => b.dept === d)) S.boards.push({ id: 'b-' + d.toLowerCase(), dept: d, name: d + ' work', c: DEPTS[d].c, icon: DEPTS[d].icon, inbox: true, lists: deptLists(d) });
+    if (!S.spaces.some(s => s.dept === d)) S.spaces.push({ id: 'sp-' + d.toLowerCase(), dept: d, name: d + ' team', c: DEPTS[d].c, icon: DEPTS[d].icon, members: members(d).map(m => m.id), setup: 'Board' });
+  });
+  if (!S.styleSeed) { S.styleSeed = 1; seedTeamSprints(); }
+}
+function seedTeamSprints() {
+  const GOALS = { Design: 'Year-end campaign artwork', Data: 'Q4 reporting pack', Marketing: '12.12 campaign launch', Product: 'Checkout improvements', Account: 'November month-end close', HR: 'December hiring and onboarding', CRM: 'Year-end customer campaigns' };
+  S.tasks.forEach(t => { if (t.points == null) t.points = { Urgent: 5, High: 5, Medium: 3, Low: 2 }[t.prio] || 3; });
+  let id = Math.max(0, ...S.sprints.map(s => s.id));
+  Object.keys(GOALS).forEach(d => {
+    if (S.sprints.some(s => s.dept === d)) return;
+    const sp = { id: ++id, dept: d, name: 'Sprint 1', goal: GOALS[d], start: dd(-6), end: dd(7), status: 'active', by: directorOf(d) || hodOf(d) || null };
+    S.sprints.push(sp);
+    S.tasks.filter(t => t.dept === d && !t.sprint && t.status !== 'done' && !['idea', 'backlog'].includes(t.status) && (t.status !== FIRST_ACTIVE[d] || (t.due && t.due <= sp.end))).forEach(t => t.sprint = sp.id);
+    S.sprints.push({ id: ++id, dept: d, name: 'Sprint 2', goal: 'Plan from the backlog', start: dd(8), end: dd(21), status: 'draft', by: null });
+  });
+}
 const U = id => S.users.find(u => u.id === id);
 const nm = id => U(id)?.name || '—';
 const R = id => S.requests.find(r => r.id === id);
@@ -84,9 +107,9 @@ function whenOk(cond, r) {
   const m = cond.match(/^(\w+)>(\d+)$/); if (m) return Number(r.fields[m[1]] || 0) > Number(m[2]);
   return true;
 }
-function routeFor(typeId, fields, from) {
+function routeFor(typeId, fields, from, to) {
   const c = CAT[typeId], u = U(from);
-  const r = { toDept: c.to, fromDept: u.dept, fields, from };
+  const r = { toDept: to || c.to, fromDept: u.dept, fields, from };
   const steps = [];
   for (const st of c.route) {
     if (!whenOk(st.when, r)) continue;
@@ -100,11 +123,11 @@ function routeFor(typeId, fields, from) {
 function createRequest(typeId, fields, from = S.session, opts = {}) {
   const c = CAT[typeId], u = U(from);
   const PFX = { 'design-request': 'DR', 'design-revision': 'DR', 'data-report': 'DT', 'it-bug': 'BUG', 'it-feature': 'FTR', 'it-access': 'ITR', 'acc-expense': 'EXP', 'acc-edit': 'EDT', 'hr-newhire': 'HIR', 'hr-leave': 'LV', 'mkt-support': 'MKT', 'prod-idea': 'PRD', 'crm-list': 'CRM' };
-  const r = { id: (opts.prefix || PFX[c.id] || 'REQ') + '-' + (1000 + S.seq++), type: typeId, title: fields.title || c.name, from, fromDept: u.dept, toDept: c.to,
-    fields, steps: routeFor(typeId, fields, from), status: 'pending', created: opts.created || Date.now(), messages: [], taskId: null, assignee: null };
+  const r = { id: (opts.prefix || PFX[c.id] || 'REQ') + '-' + (1000 + S.seq++), type: typeId, title: fields.title || c.name, from, fromDept: u.dept, toDept: opts.to || c.to,
+    fields, steps: routeFor(typeId, fields, from, opts.to), status: 'pending', created: opts.created || Date.now(), messages: [], taskId: null, assignee: null };
   S.requests.unshift(r);
   nextStep(r, true);
-  if (!opts.silent) { log(`raised <b>${esc(r.title)}</b> to ${c.to}`, c.to, from); }
+  if (!opts.silent) { log(`raised <b>${esc(r.title)}</b> to ${r.toDept}`, r.toDept, from); }
   return r;
 }
 function curStep(r) { return r.steps.find(s => s.status === 'pending'); }
@@ -198,14 +221,22 @@ function reqStatus(r) {
   return ['In progress', 'blue'];
 }
 const SP = id => S.sprints.find(s => s.id == id);
-const activeSprint = () => S.sprints.find(s => s.status === 'active');
-const sprintPts = id => { const ts = S.tasks.filter(t => t.dept === 'IT' && t.sprint == id); return [ts.filter(t => t.status === 'done').reduce((a, t) => a + (t.points || 0), 0), ts.reduce((a, t) => a + (t.points || 0), 0)]; };
+const sprintDept = s => s.dept || 'IT';
+const sprintsOf = d => S.sprints.filter(s => sprintDept(s) === d);
+const activeSprint = (d = 'IT') => S.sprints.find(s => sprintDept(s) === d && s.status === 'active');
+const spaceDept = s => s.dept || 'Data';
+const spacesOf = d => S.spaces.filter(s => spaceDept(s) === d);
+const spaceOfTask = t => { const ss = spacesOf(t.dept); return (ss.find(s => s.id === t.space) || ss[0] || {}).id; };
+const styleOf = (d, u = me()) => ((u && S.styles?.[u.id]) || {})[d] || DEFAULT_STYLE[d] || 'trello';
+const sprintPts = id => { const ts = S.tasks.filter(t => t.sprint == id); return [ts.filter(t => t.status === 'done').reduce((a, t) => a + (t.points || 0), 0), ts.reduce((a, t) => a + (t.points || 0), 0)]; };
 function readImage(file, max = 1000) {
   return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .82)); }; im.src = fr.result; }; fr.readAsDataURL(file); });
 }
 const pendingFor = id => S.requests.filter(r => r.status === 'pending' && curStep(r)?.approver === id);
 
 // ===== tasks =====
+// Trello lists for a new workspace: Design keeps a list per designer; other teams get one list per status
+function deptLists(dept) { return dept === 'Design' ? defaultLists(dept) : BOARDS[dept].map(([role, name, c]) => ({ id: uid('l'), name, role, c })); }
 function defaultLists(dept) {
   return [{ id: uid('l'), name: 'To do', role: 'todo', c: '#94A3B8' }].concat(members(dept).map(m => ({ id: uid('l'), name: 'In progress', role: 'doing', who: m.id, c: m.c }))).concat([{ id: uid('l'), name: 'On hold', role: 'hold', c: '#64748B' }, { id: uid('l'), name: 'Requester review', role: 'review', c: '#8B5CF6' }, { id: uid('l'), name: 'Done', role: 'done', c: '#10B981' }]);
 }
@@ -217,6 +248,7 @@ function artURL(title, sub, colors, w = 640) {
 }
 function newTask(o) {
   const t = Object.assign({ id: (o.dept || 'T').slice(0, 2).toUpperCase() + '-' + (300 + S.seq++), status: FIRST_ACTIVE[o.dept] || 'todo', start: dd(0), due: dd(5), prio: 'Medium', tags: [], check: [], comments: [], desc: '', created: Date.now() }, o);
+  if (t.points == null) t.points = { Urgent: 5, High: 5, Medium: 3, Low: 2 }[t.prio] || 3;
   S.tasks.unshift(t);
   return t;
 }

@@ -1,8 +1,8 @@
 // ===== Static definitions: departments, people, request catalogue =====
 const DEPTS = {
-  Design:    { c: '#8B5CF6', icon: 'Palette', boards: 1, sub: [['design-board','Board','SquareKanban']] },
-  Data:      { c: '#0EA5A4', icon: 'Database',       sub: [['data-spaces','Spaces','Layers'],['data-sprint','Sprint board','SquareKanban'],['data-triage','Triage table','Table'],['data-planning','Planning','ChartGantt']] },
-  IT:        { c: '#3B82F6', icon: 'Code',           sub: [['it-sprint','Sprint board','SquareKanban'],['it-sprints','Sprints','Flag'],['it-backlog','Backlog','ListOrdered'],['it-workflow','Workflows','Workflow'],['it-tech','Tech queue','Laptop'],['it-summary','Summary','ChartColumn']] },
+  Design:    { c: '#8B5CF6', icon: 'Palette', boards: 1, sub: [] },
+  Data:      { c: '#0EA5A4', icon: 'Database',       sub: [] },
+  IT:        { c: '#3B82F6', icon: 'Code',           sub: [['it-workflow','Workflows','Workflow'],['it-tech','Tech queue','Laptop'],['it-summary','Summary','ChartColumn']] },
   Marketing: { c: '#F59E0B', icon: 'Megaphone',      sub: [['mkt-tasks','Vendor tasks','Store'],['mkt-vendors','Vendors','Building2'],['mkt-calendar','Campaign calendar','Calendar'],['mkt-summary','Summary','ChartColumn']] },
   Product:   { c: '#EC4899', icon: 'Package',        sub: [['prod-board','Board','SquareKanban'],['prod-table','Table','Table'],['prod-roadmap','Roadmap','Map']] },
   Account:   { c: '#10B981', icon: 'Calculator',     sub: [['acc-expenses','Expense requests','Receipt'],['acc-rules','Approval rules','SlidersHorizontal'],['acc-payments','Payment queue','Wallet'],['acc-coding','Coding & allocation','ListChecks'],['acc-autocount','AutoCount export','FileSpreadsheet'],['acc-sheets','Finance sheets','Sheet'],['acc-dashboard','Finance dashboard','ChartPie']] },
@@ -10,6 +10,15 @@ const DEPTS = {
   CRM:       { c: '#6366F1', icon: 'HeartHandshake', sub: [['crm-tasks','Tasks','ListTodo'],['crm-campaigns','Campaigns','Mail'],['crm-summary','Summary','ChartColumn']] },
 };
 const DEPT_KEYS = Object.keys(DEPTS);
+
+// Work styles: every department's tasks can be worked in any of these. Each person picks their own per department.
+const STYLES = {
+  trello:  { label: 'Trello',  icon: 'SquareKanban', hint: 'Workspaces with lists and cards', home: 'board' },
+  jira:    { label: 'Jira',    icon: 'Flag',         hint: 'Sprints, backlog and story points', home: 'sprint-board', pages: [['sprint-board','Sprint board','SquareKanban'],['backlog','Backlog','ListOrdered'],['sprints','Sprints','Flag']] },
+  clickup: { label: 'ClickUp', icon: 'Layers',       hint: 'Spaces, board, triage table and timeline', home: 'spaces', pages: [['spaces','Spaces','Layers'],['cu-board','Board','SquareKanban'],['triage','Triage table','Table'],['planning','Planning','ChartGantt']] },
+};
+const STYLE_OF_PAGE = {}; Object.entries(STYLES).forEach(([k, s]) => (s.pages || [[s.home]]).forEach(([p]) => STYLE_OF_PAGE[p] = k));
+const DEFAULT_STYLE = { Design: 'trello', Data: 'clickup', IT: 'jira', Marketing: 'trello', Product: 'clickup', Account: 'trello', HR: 'trello', CRM: 'trello' };
 const MKT_BRANCH = ['Marketing', 'Design', 'Data', 'Product', 'CRM'];
 
 // role: staff | hod | director | boss.  perms add special rights.
@@ -102,7 +111,7 @@ const CATALOG = [
   { id:'hr-role', to:'HR', name:'Role change', icon:'UserCog', internal:1,
     fields:[], route:[{kind:'hod',dept:'$new',label:'Department HOD'},{kind:'director',dept:'$new',label:'Director'},{kind:'sysadmin',label:'System admin applies'}], makes:'role' },
   { id:'it-sprint', to:'IT', name:'Sprint plan', icon:'Flag', internal:1,
-    fields:[], route:[{kind:'director',dept:'IT',label:'Director IT'}], makes:'sprint' },
+    fields:[], route:[{kind:'director',dept:'$to',label:'Department director'}], makes:'sprint' },
 ];
 const CAT = Object.fromEntries(CATALOG.map(c => [c.id, c]));
 

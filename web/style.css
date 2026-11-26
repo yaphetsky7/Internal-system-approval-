@@ -328,6 +328,11 @@ input[type=radio]:checked+.sw{border-color:var(--ink)}
 .modal.wide{width:min(1000px,100%)}
 
 .ngadd{margin-left:auto;border:0;background:none;color:var(--side-mute);width:22px;height:22px;border-radius:6px;display:grid;place-items:center;padding:0}
+.stylesw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--side-hover);border:1px solid var(--side-line);border-radius:7px;padding:2px;margin:0 2px 4px}
+.stylesw button{display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;border-radius:5px;padding:6px 2px;font-size:12px;font-weight:600;color:var(--side-mute);min-width:0}
+.stylesw button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stylesw button:hover{color:var(--ink)}
+.stylesw button.on{background:var(--surface);color:var(--side-on);box-shadow:0 0 0 1px var(--side-line)}
 .ngadd:hover{background:var(--side-hover);color:var(--ink)}
 .menu a.it{text-decoration:none;color:var(--ink)}
 .ctx{position:fixed;z-index:140;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-lg);min-width:220px;max-width:280px;padding:5px;font-size:13px}

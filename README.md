@@ -1,17 +1,24 @@
 # Internal System
 
-One internal system for every department. It replaces Trello (Design), ClickUp (Data), Jira (IT) and the Google Sheets used by Product and Account. It also gives Marketing, HR and CRM a system for the first time.
-
-| Replaces | Where it is | What you get |
-| --- | --- | --- |
-| Trello | Design → Board | Workspaces, lists, cards with covers, labels, checklists, website links and in-card proofing |
-| ClickUp | Data → Spaces, Sprint board, Triage table, Planning | Spaces per team, sprint board, triage table and planning timeline |
-| Jira | IT → Sprint board, Sprints, Backlog, Workflows, Tech queue, Summary | Story points, sprints with approval, backlog planning, QA and technician workflows |
-| Google Sheets | Product → Table, Account → Finance sheets | Sheet-style tables, with approvals for changes to finance entries |
-
-Each department sees its own pages after sign-in. Directors and the boss switch department with the Department picker at the top of the sidebar.
+One internal system for every department. It replaces Trello, Jira, ClickUp and the Google Sheets used by Product and Account, and gives Marketing, HR and CRM a system for the first time.
 
 The approval engine sits at the centre. Every department can raise a request to another department, and each request follows an approval route built from the org chart.
+
+## Work styles: Trello, Jira or ClickUp
+
+Every person picks how they want to work, for each department they can see. The **Work style** switcher in the sidebar has three options:
+
+| Style | Pages | What you get |
+| --- | --- | --- |
+| Trello | Workspaces | Boards with lists and cards: covers, labels, checklists, website links and in-card proofing |
+| Jira | Sprint board, Backlog, Sprints | Story points, sprints whose plans and scope changes go to the department director for approval, backlog planning with capacity |
+| ClickUp | Spaces, Board, Triage table, Planning | Spaces per team, a status board per space, a triage table of incoming requests, and a planning list, Gantt and delivery schedule |
+
+All three styles show the same tasks, so a card moved in one style shows up in the same place in the other two. The choice only changes your own view; teammates keep theirs. Until you choose, each department opens in its usual style: Design in Trello, IT in Jira, Data and Product in ClickUp, and the others in Trello.
+
+Department-specific tools stay in place whichever style you pick, for example IT's Workflows, Tech queue and Summary, Marketing's Vendors and Campaign calendar, and Account's expense and payment pages. Product's Table and Account's Finance sheets replace the Google Sheets those teams used.
+
+Directors and the boss switch department with the Department picker at the top of the sidebar.
 
 ## What's in this repo
 

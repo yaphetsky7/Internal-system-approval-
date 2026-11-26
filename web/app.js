@@ -3,7 +3,16 @@ const VIEWS = {};
 const view = (name, def) => { VIEWS[name] = def; };
 let UI = { reqFilter: 'all', myTab: 'open', mySel: null, apSel: null, execDept: null, board: {}, raise: null };
 const go = n => { if (location.hash.slice(1) === n) render(); else location.hash = n; };
-addEventListener('hashchange', () => { document.body.classList.remove('drawer'); render(); });
+addEventListener('hashchange', () => { if (UI.skipHash) { UI.skipHash = false; return; } document.body.classList.remove('drawer'); render(); });
+// Old page names from when each style belonged to one department
+const LEGACY_ROUTES = { 'design-board': ['board', 'Design'], 'data-spaces': ['spaces', 'Data'], 'data-sprint': ['cu-board', 'Data'], 'data-triage': ['triage', 'Data'], 'data-planning': ['planning', 'Data'], 'it-sprint': ['sprint-board', 'IT'], 'it-sprints': ['sprints', 'IT'], 'it-backlog': ['backlog', 'IT'] };
+function setStyle(d, k) {
+  if (!d || !STYLES[k]) return;
+  (S.styles[S.session] = S.styles[S.session] || {})[d] = k; save();
+  document.body.classList.remove('drawer');
+  go(STYLES[k].home);
+  toast(`${d} now opens in ${STYLES[k].label} style for you. Teammates keep their own choice.`);
+}
 
 function homeFor(u) { return 'home'; }
 function render() {
@@ -12,8 +21,10 @@ function render() {
   if (!me()) { app.innerHTML = loginHTML(); mountLogin(); $('#aiwrap').innerHTML = ''; return; }
   if (me().mustChange) { app.innerHTML = changePwHTML(); mountChangePw(); $('#aiwrap').innerHTML = ''; return; }
   let name = location.hash.slice(1) || 'home';
+  if (LEGACY_ROUTES[name]) { const [n, d] = LEGACY_ROUTES[name]; if (deptsOf().includes(d)) UI.ws = d; UI.skipHash = true; location.replace('#' + n); name = n; }
   let v = VIEWS[name];
   if (!v) { name = 'home'; v = VIEWS.home; }
+  if (!v.dept) { const w = wsDept(v); if (w) UI.ws = w; }
   const blocked = (v.dept && !canDept(v.dept)) || (v.need && !v.need(me()));
   const body = blocked ? noAccessHTML(v) : v.render();
   app.innerHTML = shellHTML(name, v, blocked) + '';
@@ -54,15 +65,18 @@ function shellHTML(name, v, blocked) {
   s += `<a class="raise" href="#raise">${ic('Plus', 17)}Raise Request</a>`;
   s += navItem('home', 'Home', 'House', 0, name === 'home') + navItem('approvals', 'Approvals', 'Inbox', pend, name === 'approvals') + navItem('my-requests', 'My Requests', 'Send', myOpen, name === 'my-requests') + navItem('my-tasks', 'My Tasks', 'ListTodo', 0, name === 'my-tasks');
   if (seesExec(u)) s += navItem('exec', 'Executive Dashboard', 'LayoutDashboard', 0, name === 'exec');
-  if (ws && DEPTS[ws].boards) {
-    const cur = (v.dept === ws && name.startsWith('design-')) ? (curBoard(ws) || {}).id : null;
-    s += navItem('dashboard', 'Dashboard', 'LayoutDashboard', 0, name === 'dashboard') + navItem('requests-in', isStaff(u) ? 'My assigned requests' : 'Requests', 'Inbox', isStaff(u) ? 0 : pendingTo(ws).length, name === 'requests-in');
-    s += `<div class="ng" style="display:flex;align-items:center">Workspaces${leadOf(ws, u) ? `<button class="ngadd" id="newws" title="New workspace" aria-label="New workspace">${ic('Plus', 14)}</button>` : ''}</div>`;
-    s += boardsOf(ws).map(b => { const n = S.tasks.filter(t => t.dept === ws && (t.board || inboxBoard(ws).id) === b.id && t.status !== 'done').length; return `<a class="nav ${cur === b.id ? 'on' : ''}" href="#design-board" data-wsb="${b.id}"><span class="dsq" style="background:${b.c}">${ic(b.icon || 'SquareKanban', 13)}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</span><span class="xs" style="color:var(--side-mute)">${n || ''}</span></a>`; }).join('');
-  } else if (ws) {
+  if (ws) {
+    const st = styleOf(ws, u);
     s += `<div class="ng">Workspace</div>`;
     s += navItem('dashboard', 'Dashboard', 'LayoutDashboard', 0, name === 'dashboard') + navItem('requests-in', isStaff(u) ? 'My assigned requests' : 'Requests', 'Inbox', isStaff(u) ? 0 : pendingTo(ws).length, name === 'requests-in');
-    s += DEPTS[ws].sub.filter(([k]) => !VIEWS[k]?.need || VIEWS[k].need(u)).map(([k, l, i]) => navItem(k, l, i, 0, k === name)).join('');
+    s += `<div class="ng" id="stylelab">Work style</div><div class="stylesw" role="group" aria-labelledby="stylelab">${Object.entries(STYLES).map(([k, x]) => `<button type="button" data-style="${k}" class="${k === st ? 'on' : ''}" aria-pressed="${k === st}" title="${esc(x.hint)}">${ic(x.icon, 13)}<span>${x.label}</span></button>`).join('')}</div>`;
+    if (st === 'trello') {
+      const cur = name === 'board' ? (curBoard(ws) || {}).id : null;
+      s += `<div class="ng" style="display:flex;align-items:center;padding-top:6px">Workspaces${leadOf(ws, u) ? `<button class="ngadd" id="newws" title="New workspace" aria-label="New workspace">${ic('Plus', 14)}</button>` : ''}</div>`;
+      s += boardsOf(ws).map(b => { const n = S.tasks.filter(t => t.dept === ws && (t.board || inboxBoard(ws).id) === b.id && t.status !== 'done').length; return `<a class="nav ${cur === b.id ? 'on' : ''}" href="#board" data-wsb="${b.id}"><span class="dsq" style="background:${b.c}">${ic(b.icon || 'SquareKanban', 13)}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</span><span class="xs" style="color:var(--side-mute)">${n || ''}</span></a>`; }).join('');
+    } else s += STYLES[st].pages.map(([k, l, i]) => navItem(k, l, i, 0, k === name)).join('');
+    const tools = DEPTS[ws].sub.filter(([k]) => !VIEWS[k]?.need || VIEWS[k].need(u));
+    if (tools.length) s += `<div class="ng">${esc(ws)} tools</div>` + tools.map(([k, l, i]) => navItem(k, l, i, 0, k === name)).join('');
   }
   const peers = chatPeers(u), chOn = name === 'chat';
   s += `<div class="dm"><div class="ng" style="display:flex;align-items:center">Direct messages</div>
@@ -79,15 +93,16 @@ function shellHTML(name, v, blocked) {
    <main class="content" id="content"></main></div>`;
 }
 document.addEventListener('click', e => {
-  const wsb = e.target.closest('[data-wsb]'); if (wsb && e.button === 0) { e.preventDefault(); UI.curBoard = wsb.dataset.wsb; document.body.classList.remove('drawer'); go(location.hash.slice(1).startsWith('design-') ? location.hash.slice(1) : 'design-board'); return; }
+  const wsb = e.target.closest('[data-wsb]'); if (wsb && e.button === 0) { e.preventDefault(); UI.curBoard = wsb.dataset.wsb; document.body.classList.remove('drawer'); go('board'); return; }
   if (e.target.closest('#newws')) { e.preventDefault(); workspaceModal(UI.ws); return; }
+  const sw = e.target.closest('.stylesw [data-style]'); if (sw) { e.preventDefault(); setStyle(UI.ws, sw.dataset.style); return; }
   const cw = e.target.closest('[data-chatwith]'); if (cw && !cw.closest('#dmwrap')) { e.preventDefault(); document.body.classList.remove('drawer'); openDM(cw.dataset.chatwith); return; }
   const wb = e.target.closest('#wsbtn');
   if (wb) {
     const open = $('#wsmenu'); if (open) { open.remove(); return; }
     const m = document.createElement('div'); m.className = 'menu'; m.id = 'wsmenu'; m.style.cssText = 'left:14px;right:auto;top:64px;width:222px';
     m.innerHTML = `<div class="sec" style="padding:8px 10px">Switch workspace</div>` + deptsOf().map(d => `<button class="it" data-ws="${d}"><span class="dsq" style="background:${DEPTS[d].c}">${ic(DEPTS[d].icon, 13)}</span><span>${d}</span>${d === UI.ws ? `<span style="margin-left:auto;color:var(--teal)">${ic('Check', 15)}</span>` : ''}</button>`).join('');
-    m.addEventListener('click', ev => { const b = ev.target.closest('[data-ws]'); if (b) { UI.ws = b.dataset.ws; m.remove(); go(DEPTS[UI.ws].sub[0][0]); } });
+    m.addEventListener('click', ev => { const b = ev.target.closest('[data-ws]'); if (b) { UI.ws = b.dataset.ws; m.remove(); go(STYLES[styleOf(UI.ws)].home); } });
     $('.side').appendChild(m); return;
   }
   if (!e.target.closest('#wsmenu')) $('#wsmenu')?.remove();
@@ -488,10 +503,12 @@ function newTaskModal(dept, extra = {}) {
     m.querySelector('#nt_files').onchange = async e => { D.files = []; for (const fl of e.target.files) { try { D.files.push({ name: fl.name, v: await readImage(fl, 1200), by: S.session, t: Date.now() }); } catch (er) {} } m.querySelector('#nt_fh').textContent = D.files.length + ' photo(s) attached'; prev(); };
     const al = m.querySelector('#nt_addl'); if (al) al.onclick = () => { const n = m.querySelector('#nt_nl').value.trim(); if (!n || tpl.labels.some(l => l[0].toLowerCase() === n.toLowerCase())) return; tpl.labels.push([n, m.querySelector('#nt_nlc').value]); D.labels.push(n); m.querySelector('#nt_nl').value = ''; lbls(); prev(); };
     f.addEventListener('submit', e => { e.preventDefault(); const d = draft(); if (!f.nt_title.value.trim()) return; if (D.cover && D.cover.kind === 'grad' && !D.cover.text) D.cover.text = d.title.toUpperCase().slice(0, 18);
-      if (DEPTS[dept]?.boards && !extra.board) extra.board = curBoard(dept)?.id;
+      if (!extra.board && (DEPTS[dept]?.boards || location.hash === '#board')) extra.board = curBoard(dept)?.id;
+      if (!extra.space && location.hash === '#cu-board' && curSpace(dept) !== 'all') extra.space = curSpace(dept);
+      const toBacklog = dept === 'IT' || ['#sprint-board', '#backlog', '#sprints'].includes(location.hash);
       const t = newTask(Object.assign({ dept, title: f.nt_title.value.trim(), assignee: d.assignee, by: S.session, due: d.due, prio: d.prio, desc: f.nt_desc.value, cover: D.cover, labels: D.labels.slice(), cf: d.cf, files: D.files.map(x => Object.assign(x, { comments: [] })), check: d.check }, extra, { assignee: d.assignee }, f.nt_v ? { vendor: f.nt_v.value } : {}));
       if (dept === 'IT') { t.type = 'story'; t.points = 3; t.sprint = null; }
-      log(`created <b>${esc(t.title)}</b> for ${esc(nm(t.assignee))}`, dept); save(); closeModal(); rerender(); toast(dept === 'IT' ? 'Ticket added to the backlog' : `Card created for ${nm(t.assignee)}`); });
+      log(`created <b>${esc(t.title)}</b> for ${esc(nm(t.assignee))}`, dept); save(); closeModal(); rerender(); toast(toBacklog ? 'Added to the backlog' : `Card created for ${nm(t.assignee)}`); });
   }, 'wide');
 }
 
